@@ -1,37 +1,21 @@
 {
   "profile": {
-    "name": "يوسف ايمن",
+    "name": "Yousef ayman",
     "title": "مطوّر واجهات ويب (Front-End)",
     "bio": "أبني صفحات ويب سريعة ومتجاوبة وسهلة الاستخدام باستخدام HTML وCSS وJavaScript وReact.",
-    "email": "ahmed@example.com",
-    "city": "القاهرة",
+    "email": "joo66539@gmail.com",
+    "city": "القليوبيه",
     "github": "https://github.com/username",
     "linkedin": "https://linkedin.com/in/username"
   },
   "projects": [
     {
-      "id": 1,
-      "title": "صفحة هبوط لمتجر قهوة",
-      "desc": "صفحة متجاوبة بتصميم حديث وأداء عالٍ.",
-      "tech": [
-        "HTML",
-        "CSS",
-        "JavaScript"
-      ],
-      "live": "https://example.com",
-      "repo": "https://github.com/username/coffee",
-      "image": ""
-    },
-    {
-      "id": 2,
-      "title": "لوحة تحكم لإدارة المهام",
-      "desc": "تطبيق React لإدارة المهام مع سحب وإفلات.",
-      "tech": [
-        "React",
-        "Tailwind"
-      ],
+      "id": 1796366944149,
+      "title": "مشروع جديد",
+      "desc": "",
+      "tech": [],
       "live": "",
-      "repo": "https://github.com/username/tasks",
+      "repo": "",
       "image": ""
     }
   ],
