@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>لوحة التحكم</title>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar"><strong>لوحة التحكم</strong>
+<div class="row"><a href="index.html" target="_blank">معاينة الموقع</a><button class="btn" id="pub">نشر على GitHub</button></div>
+<div class="st" id="st" role="status" style="width:100%"></div></header>
+<main class="wrap"><div class="dash"><nav class="side" id="side"></nav><div class="panel" id="panel"></div></div></main>
+<script>
+const LS='pf-draft',LK='pf-gh';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let D={profile:{},projects:[],skills:[]},sha=null,tab='projects',G={};
+try{G=JSON.parse(localStorage.getItem(LK)||'{}')}catch(e){}
+const draft=()=>localStorage.setItem(LS,JSON.stringify(D));
+function say(m,err){$('st').textContent=m;$('st').className='st'+(err?' err':'')}
+const tabs=[['profile','الملف الشخصي'],['projects','المشاريع'],['skills','المهارات'],['github','ربط GitHub']];
+function render(){
+  $('side').innerHTML=tabs.map(t=>`<button data-t="${t[0]}" aria-current="${tab===t[0]}">${t[1]}</button>`).join('');
+  $('side').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.t;render()});
+  ({profile,projects,skills,github})[tab]($('panel'));
+}
+function profile(P){
+  const p=D.profile,f=[['name','الاسم'],['title','المسمى الوظيفي'],['email','البريد الإلكتروني'],['city','المدينة'],['github','رابط GitHub'],['linkedin','رابط LinkedIn']];
+  P.innerHTML=`<h2>الملف الشخصي</h2><div class="form">${f.map(([k,l])=>`<label>${l}<input data-k="${k}" value="${esc(p[k])}"></label>`).join('')}<label>نبذة عنك<textarea data-k="bio">${esc(p.bio)}</textarea></label></div>`;
+  P.querySelectorAll('[data-k]').forEach(i=>i.oninput=()=>{p[i.dataset.k]=i.value;draft()});
+}
+function projects(P){
+  P.innerHTML=`<h2>المشاريع</h2>${D.projects.map((x,n)=>`<div class="item" data-n="${n}">
+  <label>العنوان<input data-f="title" value="${esc(x.title)}"></label>
+  <label>الوصف<textarea data-f="desc">${esc(x.desc)}</textarea></label>
+  <label>التقنيات (افصل بينها بفاصلة)<input data-f="tech" dir="ltr" value="${esc((x.tech||[]).join(', '))}"></label>
+  <div class="row"><label>رابط المعاينة<input data-f="live" dir="ltr" value="${esc(x.live)}" placeholder="https://"></label><label>رابط الكود<input data-f="repo" dir="ltr" value="${esc(x.repo)}" placeholder="https://"></label></div>
+  <label>رابط صورة المشروع (اختياري)<input data-f="image" dir="ltr" value="${esc(x.image)}" placeholder="https://"></label>
+  <div class="row"><button class="btn ghost" data-up>تحريك لأعلى</button><button class="btn del" data-del>حذف</button></div></div>`).join('')||'<p class="hint">لا توجد مشاريع بعد.</p>'}<button class="btn" id="add">إضافة مشروع</button>`;
+  P.querySelectorAll('.item').forEach(it=>{const n=+it.dataset.n,x=D.projects[n];
+    it.querySelectorAll('[data-f]').forEach(i=>i.oninput=()=>{x[i.dataset.f]=i.dataset.f==='tech'?i.value.split(',').map(s=>s.trim()).filter(Boolean):i.value;draft()});
+    it.querySelector('[data-up]').onclick=()=>{if(n){[D.projects[n-1],D.projects[n]]=[D.projects[n],D.projects[n-1]];draft();projects(P)}};
+    const d=it.querySelector('[data-del]');d.onclick=()=>{if(d.dataset.a){D.projects.splice(n,1);draft();projects(P)}else{d.dataset.a=1;d.textContent='اضغط للتأكيد'}}});
+  $('add').onclick=()=>{D.projects.push({id:Date.now(),title:'مشروع جديد',desc:'',tech:[],live:'',repo:'',image:''});draft();projects(P)};
+}
+function skills(P){
+  P.innerHTML=`<h2>المهارات</h2><label>المهارات (افصل بينها بفاصلة)<textarea dir="ltr" id="sk">${esc((D.skills||[]).join(', '))}</textarea></label>`;
+  $('sk').oninput=e=>{D.skills=e.target.value.split(',').map(s=>s.trim()).filter(Boolean);draft()};
+}
+function github(P){
+  P.innerHTML=`<h2>ربط GitHub</h2><div class="form"><p class="hint">لوحة التحكم تحفظ التعديلات في ملف data.json داخل مستودعك مباشرة، وGitHub Pages يحدّث الموقع بعد دقيقة تقريبًا.</p>
+  <div class="row"><label>اسم المستخدم<input data-g="owner" dir="ltr" value="${esc(G.owner)}"></label><label>اسم المستودع<input data-g="repo" dir="ltr" value="${esc(G.repo)}"></label><label>الفرع<input data-g="branch" dir="ltr" value="${esc(G.branch||'main')}"></label></div>
+  <label>Personal Access Token<input data-g="token" type="password" dir="ltr" value="${esc(G.token)}" autocomplete="off"></label>
+  <p class="hint">أنشئ Fine-grained token لهذا المستودع فقط بصلاحية Contents: Read and write. يُحفظ في متصفحك فقط، فلا تستخدم هذه اللوحة على جهاز مشترك.</p>
+  <div class="row"><button class="btn ghost" id="pull">تحميل البيانات من GitHub</button><button class="btn ghost" id="dl">تنزيل data.json</button></div></div>`;
+  P.querySelectorAll('[data-g]').forEach(i=>i.oninput=()=>{G[i.dataset.g]=i.value.trim();localStorage.setItem(LK,JSON.stringify(G))});
+  $('pull').onclick=pull;$('dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,2)],{type:'application/json'}));a.download='data.json';a.click()};
+}
+const api=(q,o={})=>fetch(`https://api.github.com/repos/${G.owner}/${G.repo}/contents/data.json${q}`,{...o,headers:{Authorization:'Bearer '+G.token,Accept:'application/vnd.github+json','Content-Type':'application/json'}});
+const need=()=>{if(G.owner&&G.repo&&G.token)return true;tab='github';render();say('أدخل بيانات GitHub أولًا',1);return false};
+async function pull(){
+  if(!need())return;say('جارٍ التحميل…');
+  try{const r=await api('?ref='+(G.branch||'main'));
+    if(r.status===404){sha=null;return say('لا يوجد data.json في المستودع بعد، سيُنشأ عند النشر')}
+    if(!r.ok)return say('تعذر الاتصال ('+r.status+'). تحقق من التوكن واسم المستودع والصلاحيات',1);
+    const j=await r.json();sha=j.sha;D=JSON.parse(decodeURIComponent(escape(atob(j.content.replace(/\n/g,'')))));draft();render();say('تم تحميل البيانات من GitHub')}
+  catch(e){say('تعذر الاتصال بـ GitHub، تحقق من الإنترنت',1)}
+}
+$('pub').onclick=async()=>{
+  if(!need())return;say('جارٍ النشر…');
+  try{const g=await api('?ref='+(G.branch||'main'));sha=g.ok?(await g.json()).sha:null;
+    const body={message:'Update portfolio from dashboard',content:btoa(unescape(encodeURIComponent(JSON.stringify(D,null,2)))),branch:G.branch||'main'};if(sha)body.sha=sha;
+    const r=await api('',{method:'PUT',body:JSON.stringify(body)});
+    if(!r.ok)return say('فشل النشر ('+r.status+'). تأكد أن التوكن يملك صلاحية Contents: Read and write',1);
+    say('تم النشر. سيظهر التحديث على الموقع خلال دقيقة تقريبًا')}
+  catch(e){say('تعذر الاتصال بـ GitHub',1)}
+};
+(async()=>{
+  try{const d=localStorage.getItem(LS);if(d)D=JSON.parse(d);else{const r=await fetch('data.json?'+Date.now());if(r.ok)D=await r.json()}}catch(e){}
+  D.profile=D.profile||{};D.projects=D.projects||[];D.skills=D.skills||[];render();
+})();
+</script>
+</body>
+</html>

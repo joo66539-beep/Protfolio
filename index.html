@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>البورتفوليو</title>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="wrap" id="app"><p>جارٍ التحميل…</p></main>
+<script>
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ok=u=>/^https?:\/\//.test(u||'');
+fetch('data.json?'+Date.now()).then(r=>r.ok?r.json():Promise.reject()).then(render)
+ .catch(()=>{document.getElementById('app').innerHTML='<p>تعذر تحميل data.json. شغّل الموقع عبر GitHub Pages أو خادم محلي.</p>'});
+function render(d){
+  const p=d.profile||{};document.title=(p.name||'')+' | '+(p.title||'');
+  document.getElementById('app').innerHTML=`
+  <section class="hero"><h1>${esc(p.name)}</h1><div class="role">${esc(p.title)}</div><p>${esc(p.bio)}</p>
+  <div class="chips">${(d.skills||[]).map(k=>`<span class="chip">${esc(k)}</span>`).join('')}</div></section>
+  <section class="block"><h2>أعمالي</h2><div class="grid">${(d.projects||[]).map(x=>`
+   <article class="proj">${ok(x.image)?`<img src="${esc(x.image)}" alt="${esc(x.title)}" loading="lazy">`:''}
+   <div class="in"><h3>${esc(x.title)}</h3><p>${esc(x.desc)}</p>
+   <div class="chips" style="margin:0">${(x.tech||[]).map(t=>`<span class="chip">${esc(t)}</span>`).join('')}</div>
+   <div class="links">${ok(x.live)?`<a href="${esc(x.live)}" target="_blank" rel="noopener">معاينة مباشرة</a>`:''}${ok(x.repo)?`<a href="${esc(x.repo)}" target="_blank" rel="noopener">الكود</a>`:''}</div></div></article>`).join('')}</div></section>
+  <section class="block"><h2>تواصل معي</h2><p>${esc(p.city)}${p.email?` · <a href="mailto:${esc(p.email)}" dir="ltr">${esc(p.email)}</a>`:''}</p>
+  <p>${ok(p.github)?`<a href="${esc(p.github)}" target="_blank" rel="noopener">GitHub</a>`:''} ${ok(p.linkedin)?` · <a href="${esc(p.linkedin)}" target="_blank" rel="noopener">LinkedIn</a>`:''}</p></section>`;
+}
+</script>
+</body>
+</html>
