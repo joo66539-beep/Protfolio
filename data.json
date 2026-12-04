@@ -9,8 +9,33 @@
     "linkedin": "https://linkedin.com/in/username"
   },
   "projects": [
-    {"id": 1, "title": "صفحة هبوط لمتجر قهوة", "desc": "صفحة متجاوبة بتصميم حديث وأداء عالٍ.", "tech": ["HTML", "CSS", "JavaScript"], "live": "https://example.com", "repo": "https://github.com/username/coffee", "image": ""},
-    {"id": 2, "title": "لوحة تحكم لإدارة المهام", "desc": "تطبيق React لإدارة المهام مع سحب وإفلات.", "tech": ["React", "Tailwind"], "live": "", "repo": "https://github.com/username/tasks", "image": ""}
+    {
+      "id": 1,
+      "title": "صفحة هبوط لمتجر قهوة",
+      "desc": "صفحة متجاوبة بتصميم حديث وأداء عالٍ.",
+      "tech": [
+        "HTML",
+        "CSS",
+        "JavaScript"
+      ],
+      "live": "https://example.com",
+      "repo": "https://github.com/username/coffee",
+      "image": ""
+    },
+    {
+      "id": 2,
+      "title": "لوحة تحكم لإدارة المهام",
+      "desc": "تطبيق React لإدارة المهام مع سحب وإفلات.",
+      "tech": [
+        "React",
+        "Tailwind"
+      ],
+      "live": "",
+      "repo": "https://github.com/username/tasks",
+      "image": ""
+    }
   ],
-  "skills": ["HTML5", "CSS3", "JavaScript", "React", "Git", "Responsive Design"]
+  "skills": [
+    "HTML5"
+  ]
 }
